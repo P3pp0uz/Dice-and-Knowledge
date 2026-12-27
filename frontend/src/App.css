@@ -1,191 +1,257 @@
-.counter {
-  font-size: 16px;
-  padding: 5px 10px;
-  border-radius: 5px;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 2px solid transparent;
-  transition: border-color 0.3s;
-  margin-bottom: 24px;
+/* App.css: l'aspetto delle schermate */
 
-  &:hover {
-    border-color: var(--accent-border);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-}
-
-.hero {
-  position: relative;
-
-  .base,
-  .framework,
-  .vite {
-    inset-inline: 0;
-    margin: 0 auto;
-  }
-
-  .base {
-    width: 170px;
-    position: relative;
-    z-index: 0;
-  }
-
-  .framework,
-  .vite {
-    position: absolute;
-  }
-
-  .framework {
-    z-index: 1;
-    top: 34px;
-    height: 28px;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
-      scale(1.4);
-  }
-
-  .vite {
-    z-index: 0;
-    top: 107px;
-    height: 26px;
-    width: auto;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
-      scale(0.8);
-  }
-}
-
-#center {
-  display: flex;
-  flex-direction: column;
-  gap: 25px;
-  place-content: center;
-  place-items: center;
-  flex-grow: 1;
-
-  @media (max-width: 1024px) {
-    padding: 32px 20px 24px;
-    gap: 18px;
-  }
-}
-
-#next-steps {
-  display: flex;
-  border-top: 1px solid var(--border);
-  text-align: left;
-
-  & > div {
-    flex: 1 1 0;
-    padding: 32px;
-    @media (max-width: 1024px) {
-      padding: 24px 20px;
-    }
-  }
-
-  .icon {
-    margin-bottom: 16px;
-    width: 22px;
-    height: 22px;
-  }
-
-  @media (max-width: 1024px) {
-    flex-direction: column;
-    text-align: center;
-  }
-}
-
-#docs {
-  border-right: 1px solid var(--border);
-
-  @media (max-width: 1024px) {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
-}
-
-#next-steps ul {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  gap: 8px;
-  margin: 32px 0 0;
-
-  .logo {
-    height: 18px;
-  }
-
-  a {
-    color: var(--text-h);
-    font-size: 16px;
-    border-radius: 6px;
-    background: var(--social-bg);
-    display: flex;
-    padding: 6px 12px;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    transition: box-shadow 0.3s;
-
-    &:hover {
-      box-shadow: var(--shadow);
-    }
-    .button-icon {
-      height: 18px;
-      width: 18px;
-    }
-  }
-
-  @media (max-width: 1024px) {
-    margin-top: 20px;
-    flex-wrap: wrap;
-    justify-content: center;
-
-    li {
-      flex: 1 1 calc(50% - 8px);
-    }
-
-    a {
-      width: 100%;
-      justify-content: center;
-      box-sizing: border-box;
-    }
-  }
-}
-
-#spacer {
-  height: 88px;
-  border-top: 1px solid var(--border);
-  @media (max-width: 1024px) {
-    height: 48px;
-  }
-}
-
-.ticks {
-  position: relative;
-  width: 100%;
-
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    top: -4.5px;
-    border: 5px solid transparent;
-  }
-
-  &::before {
-    left: 0;
-    border-left-color: var(--border);
-  }
-  &::after {
-    right: 0;
-    border-right-color: var(--border);
-  }
-}
-main {
+/* Ogni schermata occupa tutta la pagina e mette il contenuto al centro */
+.screen {
   min-height: 100vh;
+  box-sizing: border-box;
+  padding: 24px;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  align-items: center;
+  gap: 24px; /* spazio tra un elemento e l'altro */
   text-align: center;
+}
+
+.screen h1 {
+  margin: 0;
+  color: var(--oro);
+  font-family: 'Jacquard 12', serif;
+  font-weight: 400;
+  font-size: clamp(44px, 8vw, 80px); /* si adatta alla larghezza della finestra */
+  line-height: 1;
+  text-shadow: 0 4px 0 #4a1019;
+}
+
+.screen p {
+  margin: 0;
+}
+
+/* La pagina iniziale ha la mappa sullo sfondo, scurita */
+.home {
+  background:
+    linear-gradient(rgb(10 7 7 / 65%), rgb(10 7 7 / 65%)),
+    url('./assets/map.png') center / cover;
+  image-rendering: pixelated;
+}
+
+/* Il pulsante rosso, uguale in tutto il gioco */
+.game-button {
+  padding: 10px 26px 12px;
+  border: 4px solid var(--oro);
+  background: #3a0c12;
+  color: #ffe6ae;
+  font: inherit; /* usa lo stesso carattere della pagina */
+  font-weight: 600;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.game-button:hover:enabled {
+  background: #5e141d;
+}
+
+.game-button:focus-visible,
+.hero-card:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* Il pulsante quando non si può premere */
+.game-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* --- Scelta dell'eroe --- */
+
+/* Le quattro carte, una accanto all'altra */
+.hero-list {
+  width: 100%;
+  max-width: 1080px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)); /* 4 colonne larghe uguali */
+  gap: 16px;
+}
+
+.hero-card {
+  padding: 16px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  border: 4px solid var(--bordo);
+  background: var(--carta);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.hero-card:hover {
+  border-color: var(--oro);
+}
+
+/* La carta scelta diventa rossa */
+.hero-card.selected {
+  border-color: var(--sangue);
+  background: #2a0c10;
+  box-shadow: 0 0 24px rgb(196 38 46 / 60%);
+}
+
+.hero-card img {
+  width: 100%;
+  max-width: 216px; /* 4 volte il disegno originale, così i pixel restano quadrati */
+}
+
+.hero-name {
+  color: var(--oro);
+  font-family: 'Jacquard 12', serif;
+  font-size: 40px;
+  line-height: 1;
+}
+
+.hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 14px;
+  font-size: 16px;
+}
+
+.hero-ability {
+  color: #a8977a;
+  font-size: 15px;
+}
+
+/* --- La mappa --- */
+
+.board-screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+}
+
+/* La mappa è la più grande possibile che entra nella finestra */
+.board {
+  position: relative; /* le cose sopra la mappa si posizionano rispetto a lei */
+  width: min(100vw, calc(100vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  container-type: inline-size; /* 1cqw = un centesimo della larghezza della mappa */
+}
+
+.board-map {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* La pedina: quando cambia posizione, si sposta in modo morbido */
+.pawn {
+  position: absolute;
+  width: 2.5%;
+  transform: translate(-50%, -82%); /* i piedi al centro della casella */
+  transition:
+    left 0.2s linear,
+    top 0.2s linear;
+}
+
+.zone {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0.2em 0.6em 0.3em;
+  border: 2px solid #6e5a34;
+  background: #0c0809;
+  font-weight: 600;
+  font-size: max(8px, 1.5cqw);
+  white-space: nowrap;
+}
+
+.zone.mountain_fortress {
+  border-color: #8a3a1c;
+}
+.zone.enchanted_forest {
+  border-color: #2f7f86;
+}
+.zone.dark_swamp {
+  border-color: #5f7f24;
+}
+
+.hud {
+  position: absolute;
+  left: 2.5%;
+  top: 4%;
+  padding: 0.3em 0.7em;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  border: 3px solid #7a5524;
+  background: #0c0809;
+  font-size: max(11px, 1.6cqw);
+}
+
+.hearts {
+  color: var(--sangue);
+  font-family: system-ui, sans-serif;
+  font-size: 1.4em;
+  line-height: 1;
+  letter-spacing: 0.08em;
+}
+
+.controls {
+  position: absolute;
+  left: 2.5%;
+  bottom: 3%;
+  width: 46%;
+  display: flex;
+  align-items: center;
+  gap: 1.2cqw;
+  font-size: max(9px, 1.4cqw);
+}
+
+.controls .game-button {
+  flex: none;
+  padding: 0.5em 0.9em 0.6em;
+  border-width: 3px;
+  font-size: max(11px, 1.9cqw);
+}
+
+.controls p {
+  margin: 0;
+  padding: 0.4em 0.7em;
+  background: rgb(12 8 9 / 88%);
+  font-family: 'VT323', monospace; /* i numeri si leggono meglio */
+  font-size: 1.35em;
+  line-height: 1.05;
+}
+
+/* Il dado a venti facce: un esagono con il numero dentro */
+.dice {
+  flex: none;
+  width: 2.1em;
+  height: 2.3em;
+  display: grid;
+  place-items: center;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--sangue);
+  color: #ffffff;
+  font-family: 'VT323', monospace;
+  font-size: max(16px, 2.6cqw);
+}
+
+/* Sugli schermi stretti le carte vanno su due colonne */
+@media (max-width: 800px) {
+  .hero-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hero-card img {
+    max-width: 162px;
+  }
+}
+
+/* Per chi ha disattivato le animazioni nel computer */
+@media (prefers-reduced-motion: reduce) {
+  .pawn {
+    transition: none;
+  }
 }
