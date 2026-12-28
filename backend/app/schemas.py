@@ -46,6 +46,7 @@ class GameStateDTO(BaseModel):
     is_finished: bool
     victory: bool
     narration: str = ""
+    challenge_intro: str = ""
     current_event: Optional[EventDTO]
     current_question: Optional[QuestionPublicDTO]
 
@@ -61,6 +62,7 @@ class AnswerResponse(BaseModel):
     is_correct: bool
     correct_index: int
     explanation: str
+    feedback: str = ""
     damage_dealt: int
     state: GameStateDTO
 

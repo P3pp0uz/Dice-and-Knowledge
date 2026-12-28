@@ -39,6 +39,9 @@ class GameSession:
         self.in_boss_fight: bool = False
         self.last_narration: str = ""
         self._observers: list[GameObserver] = []
+        self.last_narration: str = ""
+        self.last_challenge_intro: str = ""
+
 
     def attach(self, observer: GameObserver) -> None:
         if observer not in self._observers:

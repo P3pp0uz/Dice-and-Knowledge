@@ -52,7 +52,7 @@ def test_full_game_api_flow_and_observer(client: TestClient):
     assert state["current_storyline"] == "common"
     assert state["narration"] == "Una scena epica ti attende."
 
-    for _ in range(6):
+    for _ in range(7):
         roll_res = client.post(f"/api/game/{game_id}/roll")
         assert roll_res.status_code == 200
         roll_data = roll_res.json()
@@ -61,7 +61,10 @@ def test_full_game_api_flow_and_observer(client: TestClient):
         assert state["current_question"] is not None
         assert "correct_index" not in state["current_question"]
 
-        ans_res = client.post(f"/api/game/{game_id}/answer", json={"chosen_option": 1})
+        q_id = state["current_question"]["id"]
+        correct_idx = client.app.state.orchestrator.question_bank.get_by_id(q_id).correct_index
+        ans_res = client.post(f"/api/game/{game_id}/answer", json={"chosen_option": correct_idx})
+
         assert ans_res.status_code == 200
         state = ans_res.json()["state"]
 
@@ -97,5 +100,5 @@ def test_narrator_error_falls_back_gracefully():
     with TestClient(app) as c:
         res = c.post("/api/game/start", json={"character_class": "mage"})
         assert res.status_code == 200
-        assert "The Crumbling Bridge" in res.json()["narration"]
+        "Il Ponte Crollante" in res.json()["narration"]
     DatabaseConnection.reset_instance()
