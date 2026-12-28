@@ -4,6 +4,9 @@ import os
 from typing import Optional
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from app.agents.base import Agent
+from app.agents.designer import ChallengeDesigner
+from app.agents.evaluator import Evaluator
 from app.agents.narrator import Narrator
 from app.db.database import DatabaseConnection
 from app.db.question_bank import QuestionBank
@@ -11,6 +14,11 @@ from app.db.seed_questions import seed_default_questions
 from app.engine.dice import DiceService
 from app.engine.observer import GameSession
 from app.engine.orchestrator import GameOrchestrator
+from app.guardrails.decorators import (
+    FormatCheckDecorator,
+    NoSpoilerDecorator,
+    QuestionIntegrityDecorator,
+)
 from app.llm.groq_adapter import GroqAdapter
 from app.llm.mock import MockLLMClient
 from app.schemas import (
@@ -25,14 +33,35 @@ from app.schemas import (
 )
 
 
-def _build_narrator() -> Narrator:
-    if os.getenv("GROQ_API_KEY"):
-        return Narrator(GroqAdapter())
-    return Narrator(
-        MockLLMClient(
+def _build_default_agents(use_groq: bool) -> tuple[Agent, Agent, Agent]:
+    if use_groq:
+        shared_llm = GroqAdapter()
+        narrator_llm = shared_llm
+        designer_llm = shared_llm
+        evaluator_llm = shared_llm
+    else:
+        narrator_llm = MockLLMClient(
             reply="L'avventura inizia! Tira il dado per affrontare il prossimo evento."
         )
+        designer_llm = MockLLMClient(
+            reply="Una prova d'ingegno ti sbarra la strada: scegli con attenzione!"
+        )
+        evaluator_llm = MockLLMClient(
+            reply="Ben fatto per averci provato! Controlla la spiegazione qui sotto."
+        )
+
+    narrator = FormatCheckDecorator(
+        NoSpoilerDecorator(Narrator(narrator_llm), fallback="Il viaggio prosegue nell'ignoto."),
+        fallback="Il viaggio prosegue nell'ignoto.",
     )
+    designer = QuestionIntegrityDecorator(
+        NoSpoilerDecorator(ChallengeDesigner(designer_llm), fallback="")
+    )
+    evaluator = FormatCheckDecorator(
+        Evaluator(evaluator_llm),
+        fallback="Controlla la spiegazione qui sotto per ripassare il concetto.",
+    )
+    return narrator, designer, evaluator
 
 
 def _serialize_session(session: GameSession) -> GameStateDTO:
@@ -78,6 +107,7 @@ def _serialize_session(session: GameSession) -> GameStateDTO:
         is_finished=s.is_finished,
         victory=s.victory,
         narration=session.last_narration,
+        challenge_intro=session.last_challenge_intro,
         current_event=event_dto,
         current_question=question_dto,
     )
@@ -85,24 +115,34 @@ def _serialize_session(session: GameSession) -> GameStateDTO:
 
 def create_app(
     db_path: Optional[str] = None,
-    narrator: Optional[Narrator] = None,
+    narrator: Optional[Agent] = None,
+    designer: Optional[Agent] = None,
+    evaluator: Optional[Agent] = None,
     dice_service: Optional[DiceService] = None,
 ) -> FastAPI:
     resolved_db_path = db_path or os.getenv("DB_PATH", "data/dice_knowledge.db")
     db = DatabaseConnection.get_instance(resolved_db_path)
     bank = QuestionBank(db)
     seed_default_questions(bank)
+
+    # Evita chiamate reali a Groq nei test quando uno o più agenti vengono iniettati manualmente
+    custom_agent_injected = any(agent is not None for agent in (narrator, designer, evaluator))
+    use_groq = bool(os.getenv("GROQ_API_KEY")) and not custom_agent_injected
+    default_narrator, default_designer, default_evaluator = _build_default_agents(use_groq=use_groq)
+
     orchestrator = GameOrchestrator(
         question_bank=bank,
         dice_service=dice_service,
-        narrator=narrator or _build_narrator(),
+        narrator=narrator or default_narrator,
+        designer=designer or default_designer,
+        evaluator=evaluator or default_evaluator,
     )
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         yield
 
-    app = FastAPI(title="Dice & Knowledge API", version="0.2.0", lifespan=lifespan)
+    app = FastAPI(title="Dice & Knowledge API", version="0.3.0", lifespan=lifespan)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -155,6 +195,7 @@ def create_app(
                 is_correct=res["is_correct"],
                 correct_index=res["correct_index"],
                 explanation=res["explanation"],
+                feedback=res["feedback"],
                 damage_dealt=res["damage_dealt"],
                 state=_serialize_session(res["session"]),
             )
