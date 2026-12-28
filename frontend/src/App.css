@@ -182,12 +182,16 @@
   left: 2.5%;
   top: 4%;
   padding: 0.3em 0.7em;
-  display: flex;
-  align-items: center;
-  gap: 1em;
   border: 3px solid #7a5524;
   background: #0c0809;
   font-size: max(11px, 1.6cqw);
+}
+
+/* Vite e punti */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 1em;
 }
 
 .hearts {
@@ -196,6 +200,10 @@
   font-size: 1.4em;
   line-height: 1;
   letter-spacing: 0.08em;
+}
+
+.hearts .lost {
+  color: #4a3a3c;
 }
 
 .controls {
@@ -225,18 +233,223 @@
   line-height: 1.05;
 }
 
+/* --- La finestra degli eventi e del boss --- */
+
+/* Lo sfondo scuro sopra la mappa */
+.overlay {
+  position: fixed;
+  inset: 0;
+  padding: 16px;
+  display: grid;
+  place-items: center;
+  overflow: auto; /* se la finestra è più alta dello schermo si può scorrere */
+  background: rgb(5 3 3 / 72%);
+}
+
+.window {
+  width: min(960px, 100%);
+  box-sizing: border-box;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: 288px minmax(0, 1fr); /* immagine a sinistra, testo a destra */
+  gap: 24px;
+  border: 4px solid #7a5524;
+  background: #0f0a09;
+}
+
+.window-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.window-side img {
+  width: 288px; /* 3 volte il disegno originale */
+  max-width: 100%;
+}
+
+.window p {
+  margin: 0;
+}
+
+.window-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.window h2 {
+  margin: 0;
+  color: var(--oro);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.story {
+  color: #c3b18a;
+}
+
+.roll {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
 /* Il dado a venti facce: un esagono con il numero dentro */
 .dice {
   flex: none;
-  width: 2.1em;
-  height: 2.3em;
+  width: 56px;
+  height: 62px;
   display: grid;
   place-items: center;
   clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
   background: var(--sangue);
   color: #ffffff;
   font-family: 'VT323', monospace;
-  font-size: max(16px, 2.6cqw);
+  font-size: 34px;
+}
+
+/* Domande e risposte usano un carattere semplice, perché si devono leggere bene */
+.question,
+.option,
+.result {
+  font-family: system-ui, sans-serif;
+  line-height: 1.4;
+}
+
+.question {
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.options {
+  display: grid;
+  gap: 8px;
+}
+
+.option {
+  padding: 10px 14px;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  border: 2px solid var(--bordo);
+  background: #1d1614;
+  color: var(--testo);
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.option b {
+  color: var(--oro);
+}
+
+.option:hover:enabled,
+.option:focus-visible,
+.option.chosen {
+  border-color: var(--oro);
+}
+
+.option:disabled {
+  cursor: default;
+}
+
+/* La risposta tolta dall'Arciere */
+.option:disabled:not(.right, .wrong, .chosen) {
+  opacity: 0.45;
+}
+
+.option.right {
+  border-color: #6fae3a;
+  background: #1c2c12;
+}
+
+.option.wrong {
+  border-color: var(--sangue);
+  background: #350d13;
+}
+
+.result {
+  padding: 12px 14px;
+  display: grid;
+  gap: 8px;
+  border-left: 4px solid;
+  background: #1a1311;
+  font-size: 16px;
+}
+
+.result.good {
+  border-color: #6fae3a;
+}
+
+.result.bad {
+  border-color: var(--sangue);
+}
+
+.feedback {
+  color: #c3b18a;
+  font-style: italic;
+}
+
+.error {
+  color: #ff9a8a;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+}
+
+.game-button.ability {
+  border-color: #6f5aa8;
+  background: #241a3d;
+}
+
+/* La vita del boss: una barra rossa che si accorcia */
+.boss-bar {
+  position: relative;
+  width: 100%;
+  height: 26px;
+  border: 3px solid #6e4b1a;
+  background: #2a1214;
+}
+
+.boss-bar span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--sangue);
+  transition: width 0.5s;
+}
+
+.boss-bar b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  font-size: 22px;
+}
+
+/* --- Vittoria e game over --- */
+
+.end img {
+  width: 216px;
+}
+
+.end .status {
+  font-size: 22px;
+}
+
+/* Nella sconfitta l'eroe perde i colori */
+.defeat img {
+  filter: grayscale(1) brightness(0.6);
+}
+
+.defeat h1 {
+  color: #d8434a;
 }
 
 /* Sugli schermi stretti le carte vanno su due colonne */
@@ -246,6 +459,13 @@
   }
   .hero-card img {
     max-width: 162px;
+  }
+  /* e nella finestra l'immagine va sopra il testo */
+  .window {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .window-side img {
+    width: 192px;
   }
 }
 
