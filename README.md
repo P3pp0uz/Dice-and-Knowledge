@@ -1,3 +1,7 @@
+# Dice & Knowledge
+
+An educational board game with an AI Game Master: roll the d20, face events and answer questions to reach the boss.
+
 ## Getting started (Docker)
 
 ### Prerequisites
@@ -10,7 +14,7 @@ The game uses the Groq API for its AI agents. To use the real AI, create a file 
 GROQ_API_KEY=your_groq_key
 ```
 
-You can get a free key at [console.groq.com](https://console.groq.com). **Never commit this file** (it is already in `.gitignore`). Without a key the project still starts, and the tests use a fake AI.
+You can get a free key at [console.groq.com](https://console.groq.com). **Never commit this file** (it is already in `.gitignore`). Without a key the project still starts and uses a fake AI.
 
 ### Run the project
 From the root folder of the repository:
@@ -32,8 +36,10 @@ The first run takes a few minutes (Docker downloads Python and Node.js and insta
 ### Run the tests
 
 ```bash
-docker compose run --rm backend python -m pytest -v
+docker compose run --rm -e GROQ_API_KEY= backend python -m pytest -v
 ```
+
+The empty `GROQ_API_KEY` makes the tests use the fake AI (fast, free and always the same result).
 
 ### Stop the project
 Press `Ctrl + C` in the terminal, then run:
