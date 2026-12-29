@@ -433,13 +433,10 @@
   font-size: 22px;
 }
 
-/* --- Il pulsante della musica --- */
+/* --- I pulsanti piccoli: musica e mappa --- */
 
-.music-button {
-  position: fixed;
-  right: 12px;
-  bottom: 12px;
-  z-index: 1; /* sta sopra la finestra degli eventi */
+.small-button {
+  flex: none;
   padding: 6px 12px;
   border: 2px solid #6e4b1a;
   background: #1a1210;
@@ -449,9 +446,31 @@
   cursor: pointer;
 }
 
-.music-button:hover,
-.music-button:focus-visible {
+.small-button:hover,
+.small-button:focus-visible {
   border-color: var(--oro);
+}
+
+.music-button {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 1; /* sta sopra la finestra degli eventi */
+}
+
+/* Il titolo della finestra, con accanto il pulsante per vedere la mappa */
+.window-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+/* Il pulsante per tornare dalla mappa alla finestra */
+.back-button {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
 }
 
 /* --- Vittoria e game over --- */

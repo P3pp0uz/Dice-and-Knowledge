@@ -105,7 +105,15 @@ function Board({ hero, firstState, onFinish }: Props) {
 
       <Music boss={position.type === 'boss'} />
 
-      {mode === 'event' && <EventWindow hero={hero} game={game} onChange={setGame} onClose={closeWindow} />}
+      {mode === 'event' && (
+        <EventWindow
+          hero={hero}
+          game={game}
+          opening={firstState.narration}
+          onChange={setGame}
+          onClose={closeWindow}
+        />
+      )}
     </main>
   )
 }
