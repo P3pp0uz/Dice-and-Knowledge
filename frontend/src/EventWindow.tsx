@@ -91,6 +91,7 @@ function EventWindow({ hero, game, onChange, onClose }: Props) {
         setQuestion(answer.state.current_question)
         setStep('question')
       }
+      onChange(answer.state)
     })
       
 
