@@ -433,6 +433,27 @@
   font-size: 22px;
 }
 
+/* --- Il pulsante della musica --- */
+
+.music-button {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 1; /* sta sopra la finestra degli eventi */
+  padding: 6px 12px;
+  border: 2px solid #6e4b1a;
+  background: #1a1210;
+  color: var(--testo);
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.music-button:hover,
+.music-button:focus-visible {
+  border-color: var(--oro);
+}
+
 /* --- Vittoria e game over --- */
 
 .end img {
