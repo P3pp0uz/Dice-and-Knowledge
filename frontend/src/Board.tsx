@@ -6,6 +6,7 @@ import type { GameState } from './api'
 import { MAP_HEIGHT, MAP_WIDTH, roads, start, zones, type Stop } from './boardData'
 import EventWindow from './EventWindow'
 import type { Hero } from './heroes'
+import Music from './Music'
 import Status from './Status'
 
 type Props = {
@@ -101,6 +102,8 @@ function Board({ hero, firstState, onFinish }: Props) {
           {message && <p aria-live="polite">{message}</p>}
         </div>
       </div>
+
+      <Music boss={position.type === 'boss'} />
 
       {mode === 'event' && <EventWindow hero={hero} game={game} onChange={setGame} onClose={closeWindow} />}
     </main>
