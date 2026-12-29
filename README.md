@@ -36,10 +36,13 @@ The first run takes a few minutes (Docker downloads Python and Node.js and insta
 ### Run the tests
 
 ```bash
-docker compose run --rm -e GROQ_API_KEY= backend python -m pytest -v
+docker compose run --rm backend python -m pytest -v
 ```
 
-The empty `GROQ_API_KEY` makes the tests use the fake AI (fast, free and always the same result).
+The tests always use the fake AI and an in-memory database (see `backend/tests/conftest.py`), so they are fast and free even if a Groq key is set.
+
+### Live reload
+The source folders are shared with the containers: when you save a file, the backend restarts and the page reloads by itself. Run `docker compose up --build` again only after changing `requirements.txt`, `package.json` or a Dockerfile.
 
 ### Stop the project
 Press `Ctrl + C` in the terminal, then run:
