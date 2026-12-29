@@ -1,5 +1,6 @@
 from __future__ import annotations
 from contextlib import asynccontextmanager
+import logging
 import os
 from typing import Optional
 from fastapi import FastAPI, HTTPException
@@ -20,6 +21,7 @@ from app.guardrails.decorators import (
     QuestionIntegrityDecorator,
 )
 from app.llm.groq_adapter import GroqAdapter
+from app.llm.logging_client import LoggingLLMClient
 from app.llm.mock import MockLLMClient
 from app.schemas import (
     AbilityResponse,
@@ -31,6 +33,8 @@ from app.schemas import (
     RollResponse,
     StartGameRequest,
 )
+
+logging.basicConfig(level=logging.INFO)
 
 
 def _build_default_agents(use_groq: bool) -> tuple[Agent, Agent, Agent]:
@@ -49,6 +53,11 @@ def _build_default_agents(use_groq: bool) -> tuple[Agent, Agent, Agent]:
         evaluator_llm = MockLLMClient(
             reply="Ben fatto per averci provato! Controlla la spiegazione qui sotto."
         )
+
+    # Registro delle chiamate AI: ogni telefono viene avvolto dal registratore
+    narrator_llm = LoggingLLMClient(narrator_llm, "narrator")
+    designer_llm = LoggingLLMClient(designer_llm, "designer")
+    evaluator_llm = LoggingLLMClient(evaluator_llm, "evaluator")
 
     narrator = FormatCheckDecorator(
         NoSpoilerDecorator(Narrator(narrator_llm), fallback="Il viaggio prosegue nell'ignoto."),
