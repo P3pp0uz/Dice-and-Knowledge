@@ -4,15 +4,26 @@ import { useState } from 'react'
 import { heroes, type Hero } from './heroes'
 
 // Quello che questa schermata riceve da App.tsx:
-// onConfirm è la funzione da chiamare quando il giocatore conferma
+// onConfirm è la funzione da chiamare quando il giocatore conferma,
+// error è il messaggio da mostrare se il backend non risponde
 type Props = {
-  onConfirm: (hero: Hero) => void
+  onConfirm: (hero: Hero) => Promise<void>
+  error: string
 }
 
-function ClassSelection({ onConfirm }: Props) {
+function ClassSelection({ onConfirm, error }: Props) {
   // selected ricorda quale eroe è stato cliccato.
   // All'inizio è null, cioè "nessuno".
   const [selected, setSelected] = useState<Hero | null>(null)
+  // busy è true mentre aspettiamo che il backend prepari la partita
+  const [busy, setBusy] = useState(false)
+
+  async function confirm() {
+    if (selected === null) return
+    setBusy(true)
+    await onConfirm(selected)
+    setBusy(false)
+  }
 
   return (
     <main className="screen">
@@ -46,11 +57,17 @@ function ClassSelection({ onConfirm }: Props) {
       <button
         type="button"
         className="game-button"
-        disabled={selected === null}
-        onClick={() => selected && onConfirm(selected)}
+        disabled={selected === null || busy}
+        onClick={confirm}
       >
-        Conferma scelta
+        {busy ? 'Preparo la partita...' : 'Conferma scelta'}
       </button>
+
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
     </main>
   )
 }

@@ -1,103 +1,71 @@
-// Board.tsx: la mappa, con la pedina che cammina e il dado
+// Board.tsx: la mappa, con la pedina che cammina da un evento all'altro
 
 import { useState } from 'react'
 import mapImage from './assets/map.png'
-import { MAP_HEIGHT, MAP_WIDTH, roads, start, zones, type RoadName, type Stop } from './boardData'
+import type { GameState } from './api'
+import { MAP_HEIGHT, MAP_WIDTH, roads, start, zones, type Stop } from './boardData'
+import EventWindow from './EventWindow'
 import type { Hero } from './heroes'
+import Status from './Status'
 
 type Props = {
-  hero: Hero // l'eroe scelto nella schermata precedente
+  hero: Hero // l'eroe scelto
+  firstState: GameState // lo stato della partita appena iniziata
+  onFinish: (game: GameState) => void // la partita è finita
 }
 
 // Aspetta un po' di tempo, in millisecondi (1000 = un secondo)
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-// Un numero a caso da 1 a 20, come un dado a venti facce
-const rollD20 = () => Math.floor(Math.random() * 20) + 1
-
-// Al bivio la strada dipende da quanti dei 3 eventi comuni sono stati superati
-function chooseRoad(passed: number): RoadName {
-  if (passed === 3) return 'mountain_fortress'
-  if (passed === 2) return 'enchanted_forest'
-  return 'dark_swamp'
+// Tutte le caselle da percorrere: sentiero comune e poi, dopo il bivio, la strada scelta
+function findPath(game: GameState): Stop[] {
+  if (game.current_storyline === 'common') return roads.common
+  return [...roads.common, ...roads[game.current_storyline]]
 }
 
-function Board({ hero }: Props) {
-  // La memoria della schermata: ogni riga ricorda una cosa
-  const [path, setPath] = useState<Stop[]>(roads.common) // le caselle da percorrere
-  const [index, setIndex] = useState(-1) // a che casella siamo (-1 = partenza)
-  const [passed, setPassed] = useState(0) // quanti eventi comuni ha superato
-  const [score, setScore] = useState(0) // i punti
-  const [dice, setDice] = useState<number | null>(null) // l'ultimo numero uscito
-  const [busy, setBusy] = useState(false) // true mentre la pedina si muove
-  const [message, setMessage] = useState('Il viaggio comincia. Premi il pulsante per partire.')
+// Il numero della casella dell'evento in cui ci troviamo secondo il backend
+function findStop(game: GameState, path: Stop[]) {
+  // Il backend riparte da 0 dopo il bivio, noi contiamo anche i 3 eventi comuni
+  const eventNumber = game.current_storyline === 'common' ? game.tile_index : 3 + game.tile_index
+  const important = path.filter((stop) => stop.type !== 'step') // solo eventi e boss
+  return path.indexOf(important[eventNumber])
+}
 
-  // La casella su cui si trova la pedina
+function Board({ hero, firstState, onFinish }: Props) {
+  const [game, setGame] = useState(firstState) // lo stato mandato dal backend
+  const [path, setPath] = useState<Stop[]>(roads.common) // le caselle da percorrere
+  const [index, setIndex] = useState(-1) // dove si trova la pedina (-1 = partenza)
+  const [mode, setMode] = useState<'start' | 'walking' | 'event'>('start')
+  const [message, setMessage] = useState(firstState.narration)
+
   const position = index === -1 ? start : path[index]
 
-  // Fa camminare la pedina, un sasso alla volta, fino al prossimo evento o al boss
-  async function walk(stops: Stop[], from: number) {
-    let next = from
-    do {
-      next = next + 1
+  // Fa camminare la pedina fino al prossimo evento, poi apre la finestra
+  async function walk(game: GameState) {
+    const stops = findPath(game)
+    const target = findStop(game, stops)
+    setMode('walking')
+    setPath(stops)
+
+    // Abbiamo appena superato il bivio: diciamo quale strada si è aperta
+    if (path === roads.common && stops !== roads.common) {
+      const zone = zones.find((item) => item.road === game.current_storyline)
+      setMessage(`Il sentiero si divide. La tua strada è: ${zone?.name}.`)
+      await wait(1500)
+    }
+
+    for (let next = index + 1; next <= target; next++) {
       setIndex(next)
       await wait(230)
-    } while (stops[next].type === 'step')
-
-    setMessage(
-      stops[next].type === 'boss'
-        ? 'Sei arrivato dal boss. Preparati a combattere!'
-        : 'Sei su una casella evento. Tira il dado!',
-    )
+    }
+    setMessage('')
+    setMode('event')
   }
 
-  // Cosa succede quando si preme il pulsante
-  async function play() {
-    setBusy(true) // spegne il pulsante finché non abbiamo finito
-
-    // Prima mossa: dalla partenza al primo evento, senza dado
-    if (index === -1) {
-      await walk(path, index)
-      setBusy(false)
-      return
-    }
-
-    // Il dado gira: mostra qualche numero a caso prima di quello vero
-    for (let i = 0; i < 8; i++) {
-      setDice(rollD20())
-      await wait(70)
-    }
-    const roll = rollD20()
-    const total = Math.min(20, roll + hero.luck) // la fortuna si somma, ma il massimo resta 20
-    setDice(roll)
-
-    // DATI FINTI: per ora un evento è superato con 11 o più.
-    // Quando colleghiamo il backend sarà lui a decidere, con le domande.
-    const success = total >= 11
-    const rollText = hero.luck > 0 ? `${roll}, con la fortuna ${total}` : `${roll}`
-    setMessage(`Hai tirato ${rollText}. ${success ? 'Evento superato!' : 'Evento non superato.'}`)
-    if (success) setScore(score + 100)
-    await wait(1300)
-
-    // Siamo ancora nel sentiero comune? Allora contiamo gli eventi superati
-    let stops = path
-    if (path === roads.common) {
-      const newPassed = success ? passed + 1 : passed
-      setPassed(newPassed)
-
-      // Dopo il terzo evento c'è il bivio: aggiungiamo la strada giusta
-      const isLastEvent = !path.slice(index + 1).some((stop) => stop.type === 'event')
-      if (isLastEvent) {
-        const road = chooseRoad(newPassed)
-        stops = [...roads.common, ...roads[road]]
-        setPath(stops)
-        setMessage(`Eventi superati: ${newPassed} su 3. Vai verso: ${zones.find((zone) => zone.road === road)?.name}.`)
-        await wait(1300)
-      }
-    }
-
-    await walk(stops, index)
-    setBusy(false) // riaccende il pulsante
+  // Quando si chiude la finestra: o la partita è finita, o si va avanti
+  function closeWindow(latest: GameState) {
+    if (latest.is_finished) onFinish(latest)
+    else walk(latest)
   }
 
   // Trasforma una posizione sul disegno in percentuale,
@@ -120,32 +88,21 @@ function Board({ hero }: Props) {
 
         <img className="pawn" src={hero.pawn} alt={`Pedina: ${hero.name}`} style={place(position.x, position.y)} />
 
-        {/* In alto a sinistra: vite e punti */}
         <div className="hud">
-          <span role="img" aria-label={`Vite: ${hero.health}`} className="hearts">
-            {'♥'.repeat(hero.health)}
-          </span>
-          <span>
-            Punti <b>{score}</b>
-          </span>
+          <Status health={game.health} maxHealth={game.max_health} score={game.score} />
         </div>
 
-        {/* In basso a sinistra: pulsante, dado e messaggio */}
         <div className="controls">
-          <button
-            type="button"
-            className="game-button"
-            disabled={busy || position.type === 'boss'}
-            onClick={play}
-          >
-            {index === -1 ? 'Inizia' : 'Tira il dado'}
-          </button>
-          <span className="dice" aria-label="Dado">
-            {dice ?? 20}
-          </span>
-          <p aria-live="polite">{message}</p>
+          {mode === 'start' && (
+            <button type="button" className="game-button" onClick={() => walk(game)}>
+              Inizia
+            </button>
+          )}
+          {message && <p aria-live="polite">{message}</p>}
         </div>
       </div>
+
+      {mode === 'event' && <EventWindow hero={hero} game={game} onChange={setGame} onClose={closeWindow} />}
     </main>
   )
 }

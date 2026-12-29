@@ -2,36 +2,65 @@
 
 import { useState } from 'react'
 import './App.css'
+import { startGame, type GameState } from './api'
 import Board from './Board'
 import ClassSelection from './ClassSelection'
+import EndScreen from './EndScreen'
 import type { Hero } from './heroes'
 
 function App() {
-  // started diventa true quando il giocatore preme "Nuova partita"
-  const [started, setStarted] = useState(false)
-  // hero ricorda l'eroe confermato. All'inizio è null, cioè "nessuno".
-  const [hero, setHero] = useState<Hero | null>(null)
+  // screen ricorda quale schermata mostrare
+  const [screen, setScreen] = useState<'home' | 'selection' | 'board' | 'end'>('home')
+  const [hero, setHero] = useState<Hero | null>(null) // l'eroe scelto
+  const [game, setGame] = useState<GameState | null>(null) // lo stato della partita
+  const [error, setError] = useState('')
 
-  // 1. La partita non è iniziata: mostra la pagina iniziale
-  if (!started) {
+  // Quando si conferma l'eroe, chiede al backend di creare la partita
+  async function confirmHero(chosen: Hero) {
+    setError('')
+    try {
+      setGame(await startGame(chosen.id))
+      setHero(chosen)
+      setScreen('board')
+    } catch {
+      setError('Il server del gioco non risponde. Controlla che il backend sia acceso e riprova.')
+    }
+  }
+
+  // 1. Pagina iniziale
+  if (screen === 'home') {
     return (
       <main className="screen home">
         <h1>Dice &amp; Knowledge</h1>
         <p>Scegli il tuo eroe, tira il dado e metti alla prova le tue conoscenze.</p>
-        <button type="button" className="game-button" onClick={() => setStarted(true)}>
+        <button type="button" className="game-button" onClick={() => setScreen('selection')}>
           Nuova partita
         </button>
       </main>
     )
   }
 
-  // 2. L'eroe non è ancora stato scelto: mostra le quattro carte
-  if (hero === null) {
-    return <ClassSelection onConfirm={setHero} />
+  // 2. Scelta dell'eroe
+  if (screen === 'selection' || !hero || !game) {
+    return <ClassSelection onConfirm={confirmHero} error={error} />
   }
 
-  // 3. L'eroe c'è: mostra la mappa
-  return <Board hero={hero} />
+  // 3. La mappa
+  if (screen === 'board') {
+    return (
+      <Board
+        hero={hero}
+        firstState={game}
+        onFinish={(finalState) => {
+          setGame(finalState)
+          setScreen('end')
+        }}
+      />
+    )
+  }
+
+  // 4. Vittoria o game over
+  return <EndScreen hero={hero} game={game} onRestart={() => setScreen('selection')} />
 }
 
 export default App

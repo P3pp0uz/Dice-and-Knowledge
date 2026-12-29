@@ -19,6 +19,7 @@ export type Hero = {
   luck: number // fortuna, si somma al dado
   strength: number // forza, si somma al danno contro il boss
   ability: string // abilità speciale
+  activeAbility?: string // testo del pulsante, solo per chi ha un'abilità da attivare
 }
 
 // La lista dei quattro eroi, con gli stessi numeri usati dal backend
@@ -42,6 +43,7 @@ export const heroes: Hero[] = [
     luck: 0,
     strength: 1,
     ability: 'Una volta per partita elimina una risposta sbagliata',
+    activeAbility: 'Elimina una risposta',
   },
   {
     id: 'knight',
@@ -62,5 +64,6 @@ export const heroes: Hero[] = [
     luck: 0,
     strength: 0,
     ability: 'Una volta per partita salta una domanda',
+    activeAbility: 'Salta la domanda',
   },
 ]
