@@ -34,6 +34,7 @@ function EventWindow({ hero, game, onChange, onClose }: Props) {
   const [dice, setDice] = useState<number | null>(null) // il numero sul dado
   const [bonus, setBonus] = useState(0) // quanto ha aggiunto la fortuna (solo il Mago)
   const [text, setText] = useState(boss?.text ?? eventTexts[event?.image_key ?? ''] ?? '')
+  const [intro, setIntro] = useState('') // frase del ChallengeDesigner
   const [question, setQuestion] = useState<Question | null>(null)
   const [removed, setRemoved] = useState<number | null>(null) // risposta tolta dall'Arciere
   const [chosen, setChosen] = useState<number | null>(null) // risposta cliccata
@@ -81,14 +82,18 @@ function EventWindow({ hero, game, onChange, onClose }: Props) {
 
       if (answer.resolution === 'passed_by_roll') {
         setText(narration)
+        setIntro('')
         setStep('passed')
       } else {
-        setText(narration || answer.state.challenge_intro)
+        const rawIntro = answer.state.challenge_intro?.trim() ?? ''
+        setText(narration)
+        setIntro(rawIntro && rawIntro !== narration.trim() ? rawIntro : '')
         setQuestion(answer.state.current_question)
         setStep('question')
       }
-      onChange(answer.state)
     })
+      
+
 
   // Passo 2: risponde alla domanda
   const choose = (option: number) =>
@@ -120,6 +125,7 @@ function EventWindow({ hero, game, onChange, onClose }: Props) {
     setDice(null)
     setBonus(0)
     setText('Il boss è ancora in piedi. Tira il dado per attaccare di nuovo.')
+    setIntro('')
     setQuestion(null)
     setRemoved(null)
     setChosen(null)
@@ -191,6 +197,7 @@ function EventWindow({ hero, game, onChange, onClose }: Props) {
 
           {question && step !== 'arrival' && (
             <>
+              {step === 'question' && intro && <p className="story">{intro}</p>}
               <p className="question">{question.text}</p>
               <div className="options">
                 {question.options.map((option, index) => (
