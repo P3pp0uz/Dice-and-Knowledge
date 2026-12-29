@@ -20,11 +20,12 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 type Props = {
   hero: Hero
   game: GameState
+  opening: string // la prima narrazione della partita, già letta sulla mappa
   onChange: (game: GameState) => void // avvisa la mappa che lo stato è cambiato
   onClose: (game: GameState) => void // chiude la finestra e si va avanti
 }
 
-function EventWindow({ hero, game, onChange, onClose }: Props) {
+function EventWindow({ hero, game, opening, onChange, onClose }: Props) {
   // Dopo la risposta il backend passa già all'evento successivo:
   // qui teniamo da parte quello che stiamo mostrando
   const [event] = useState(game.current_event)
@@ -33,7 +34,11 @@ function EventWindow({ hero, game, onChange, onClose }: Props) {
   const [step, setStep] = useState<'arrival' | 'passed' | 'question' | 'result'>('arrival')
   const [dice, setDice] = useState<number | null>(null) // il numero sul dado
   const [bonus, setBonus] = useState(0) // quanto ha aggiunto la fortuna (solo il Mago)
-  const [text, setText] = useState(boss?.text ?? eventTexts[event?.image_key ?? ''] ?? '')
+  const [text, setText] = useState(() => {
+    // Quando arriva il boss il Narratore (IA) scrive una scena nuova: se c'è, usiamo quella
+    if (boss) return game.narration !== opening ? game.narration : boss.text
+    return eventTexts[event?.image_key ?? ''] ?? ''
+  })
   const [intro, setIntro] = useState('') // frase del ChallengeDesigner
   const [question, setQuestion] = useState<Question | null>(null)
   const [removed, setRemoved] = useState<number | null>(null) // risposta tolta dall'Arciere
@@ -42,6 +47,7 @@ function EventWindow({ hero, game, onChange, onClose }: Props) {
   const [points, setPoints] = useState(0) // punti guadagnati adesso
   const [busy, setBusy] = useState(false) // true mentre aspettiamo il backend
   const [error, setError] = useState('')
+  const [showMap, setShowMap] = useState(false) // true mentre si guarda la mappa
 
   // Esegue una richiesta al backend: spegne i pulsanti e, se va male, avvisa
   async function ask(action: () => Promise<void>) {
@@ -81,7 +87,8 @@ function EventWindow({ hero, game, onChange, onClose }: Props) {
       const narration = answer.state.narration !== game.narration ? answer.state.narration : ''
 
       if (answer.resolution === 'passed_by_roll') {
-        setText(narration)
+        // Se il prossimo è il boss, la narrazione parla già di lui: la leggeremo là
+        setText(answer.state.in_boss_fight ? '' : narration)
         setIntro('')
         setStep('passed')
       } else {
@@ -93,8 +100,6 @@ function EventWindow({ hero, game, onChange, onClose }: Props) {
       }
       onChange(answer.state)
     })
-      
-
 
   // Passo 2: risponde alla domanda
   const choose = (option: number) =>
@@ -147,6 +152,16 @@ function EventWindow({ hero, game, onChange, onClose }: Props) {
     return 'option'
   }
 
+  // Il giocatore vuole vedere la mappa: al posto della finestra c'è solo il pulsante per tornare.
+  // Domanda, dado e risposte restano in memoria, quindi si riprende da dove si era.
+  if (showMap) {
+    return (
+      <button type="button" className="game-button back-button" onClick={() => setShowMap(false)}>
+        Torna {boss ? 'al boss' : 'all’evento'}
+      </button>
+    )
+  }
+
   return (
     <div className="overlay">
       <section className="window" role="dialog" aria-modal="true" aria-labelledby="window-title">
@@ -171,7 +186,12 @@ function EventWindow({ hero, game, onChange, onClose }: Props) {
 
         {/* Colonna destra: testo, domanda e pulsanti */}
         <div className="window-main">
-          <h2 id="window-title">{boss?.name ?? event?.title}</h2>
+          <div className="window-top">
+            <h2 id="window-title">{boss?.name ?? event?.title}</h2>
+            <button type="button" className="small-button" onClick={() => setShowMap(true)}>
+              Guarda la mappa
+            </button>
+          </div>
 
           {step !== 'result' && text && <p className="story">{text}</p>}
 

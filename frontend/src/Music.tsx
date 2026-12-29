@@ -26,7 +26,7 @@ function Music({ boss }: Props) {
     <>
       {/* loop: quando il brano finisce, ricomincia */}
       <audio ref={player} src={boss ? bossMusic : mapMusic} loop />
-      <button type="button" className="music-button" aria-pressed={on} onClick={() => setOn(!on)}>
+      <button type="button" className="small-button music-button" aria-pressed={on} onClick={() => setOn(!on)}>
         Musica: {on ? 'sì' : 'no'}
       </button>
     </>
